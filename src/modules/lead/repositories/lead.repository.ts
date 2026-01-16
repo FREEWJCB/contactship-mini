@@ -1,0 +1,64 @@
+import { Injectable } from '@nestjs/common';
+import { InjectModel } from '@nestjs/sequelize';
+import { FindOptions, WhereOptions, CreationAttributes } from 'sequelize';
+import { Lead } from '@/modules/lead/schemas/lead.schema';
+import {
+  isFindKeyValue,
+  type FindKeyValue,
+} from '@/modules/_global/interfaces/queries';
+
+@Injectable()
+export class LeadRepository {
+  constructor(
+    @InjectModel(Lead)
+    private readonly leadModel: typeof Lead,
+  ) {}
+
+  public async findOne(
+    where: FindKeyValue<Lead> | WhereOptions<Lead> | string,
+    options?: Omit<FindOptions<Lead>, 'where'>,
+  ): Promise<Lead | null> {
+    let whereClause: WhereOptions<Lead>;
+
+    // Soportamos tres formas de especificar la condición `where`:
+    // - cadena (id)
+    // - objeto { key, value } (FindKeyValue)
+    // - objeto `WhereOptions` de Sequelize
+    if (typeof where === 'string') {
+      whereClause = { id: where } as WhereOptions<Lead>;
+    } else if (isFindKeyValue<Lead>(where)) {
+      whereClause = {
+        [where.key ?? 'id']: where.value,
+      } as WhereOptions<Lead>;
+    } else {
+      whereClause = where;
+    }
+
+    return this.leadModel.findOne({
+      where: whereClause,
+      ...options,
+    });
+  }
+
+  public async create(
+    attributes: Omit<
+      CreationAttributes<Lead>,
+      'id' | 'created_at' | 'updated_at' | 'deleted_at'
+    >,
+  ): Promise<Lead> {
+    const creationAttributes = {
+      first_name: attributes.first_name,
+      last_name: attributes.last_name,
+      email: attributes.email,
+      phone: attributes.phone,
+      source: attributes.source,
+      external_id: attributes.external_id,
+      summary: attributes.summary,
+      next_action: attributes.next_action,
+    };
+    // Crea el registro en la base de datos aplicando solo los atributos permitidos
+    return this.leadModel.create(
+      creationAttributes as unknown as CreationAttributes<Lead>,
+    );
+  }
+}
