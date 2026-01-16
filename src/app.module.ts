@@ -3,8 +3,11 @@ import { ConfigModule } from '@nestjs/config';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { ScheduleModule } from '@nestjs/schedule';
 import { Dialect } from 'sequelize';
+import { APP_GUARD } from '@nestjs/core';
 import { LeadModule } from '@/modules/lead/lead.module';
 import { Lead } from '@/modules/lead/schemas/lead.schema';
+import { AuthModule } from '@/modules/auth/auth.module';
+import { ApiKeyGuard } from '@/modules/auth/guards/api-key.guard';
 
 @Module({
   imports: [
@@ -24,7 +27,14 @@ import { Lead } from '@/modules/lead/schemas/lead.schema';
       autoLoadModels: true,
       synchronize: process.env['DB_SYNC'] === 'true',
     }),
+    AuthModule,
     LeadModule,
+  ],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: ApiKeyGuard,
+    },
   ],
 })
 /**
