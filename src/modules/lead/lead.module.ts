@@ -6,11 +6,19 @@ import { CreateLeadController } from '@/modules/lead/controllers/create-lead.con
 import { LeadService } from '@/modules/lead/services/lead.service';
 import { LeadRepository } from '@/modules/lead/repositories/lead.repository';
 import { CacheModule } from '@/modules/cache/cache.module';
+import { QueueModule } from '@/modules/queue/queue.module';
+import { AiModule } from '@/modules/ai/ai.module';
+import { LeadSummarizeProcessor } from '@/modules/lead/processors/lead-summarize.processor';
 
 @Module({
-  imports: [SequelizeModule.forFeature([Lead]), CacheModule],
+  imports: [
+    SequelizeModule.forFeature([Lead]),
+    CacheModule,
+    QueueModule,
+    AiModule,
+  ],
   controllers: [LeadController, CreateLeadController],
-  providers: [LeadService, LeadRepository],
+  providers: [LeadService, LeadRepository, LeadSummarizeProcessor],
   exports: [LeadService, LeadRepository],
 })
 export class LeadModule {}
