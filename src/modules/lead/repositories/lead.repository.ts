@@ -86,4 +86,18 @@ export class LeadRepository {
       creationAttributes as unknown as CreationAttributes<Lead>,
     );
   }
+
+  public async update(
+    id: string,
+    attributes: Partial<
+      Omit<
+        CreationAttributes<Lead>,
+        'id' | 'created_at' | 'updated_at' | 'deleted_at'
+      >
+    >,
+  ): Promise<Lead> {
+    const model = await this.findOrFail(id);
+    await model.update(attributes as Record<string, unknown>);
+    return model;
+  }
 }

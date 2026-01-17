@@ -1,17 +1,14 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { InjectModel } from '@nestjs/sequelize';
-import { CreationAttributes } from 'sequelize';
-import { Lead } from '@/modules/lead/schemas/lead.schema';
 import { RandomUserService } from '@/modules/sync/services/random-user.service';
 import { LeadSource } from '@/modules/lead/enums/lead-source.enum';
+import { LeadRepository } from '@/modules/lead/repositories/lead.repository';
 
 @Injectable()
 export class SyncService {
   private readonly logger = new Logger(SyncService.name);
 
   constructor(
-    @InjectModel(Lead)
-    private readonly leadModel: typeof Lead,
+    private readonly leadRepository: LeadRepository,
     private readonly randomUserService: RandomUserService,
   ) {}
 
@@ -29,8 +26,9 @@ export class SyncService {
     for (const user of users) {
       try {
         // Verifica duplicados por email y crea nuevos leads
-        const existingLead = await this.leadModel.findOne({
-          where: { email: user.email },
+        const existingLead = await this.leadRepository.findOne({
+          key: 'email',
+          value: user.email,
         });
 
         if (existingLead) {
@@ -41,10 +39,7 @@ export class SyncService {
           continue;
         }
 
-        const creationAttributes: Omit<
-          CreationAttributes<Lead>,
-          'id' | 'created_at' | 'updated_at' | 'deleted_at'
-        > = {
+        const creationAttributes = {
           first_name: user.name.first,
           last_name: user.name.last,
           email: user.email,
@@ -52,9 +47,8 @@ export class SyncService {
           source: LeadSource.EXTERNAL,
           external_id: user.id?.value,
         };
-        await this.leadModel.create(
-          creationAttributes as unknown as CreationAttributes<Lead>,
-        );
+
+        await this.leadRepository.create(creationAttributes);
 
         created++;
         this.logger.debug(`Created lead for ${user.email}`);

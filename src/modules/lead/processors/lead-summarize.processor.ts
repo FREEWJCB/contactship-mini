@@ -1,9 +1,8 @@
 import { Processor, Process } from '@nestjs/bull';
 import type { Job } from 'bull';
 import { Logger } from '@nestjs/common';
-import { InjectModel } from '@nestjs/sequelize';
 import { AiService } from '@/modules/ai/services/ai.service';
-import { Lead } from '@/modules/lead/schemas/lead.schema';
+import { LeadRepository } from '@/modules/lead/repositories/lead.repository';
 import { LEAD_SUMMARIZE_QUEUE } from '@/modules/queue/queue.module';
 import { CacheService } from '@/modules/cache/services/cache.service';
 
@@ -16,8 +15,7 @@ export class LeadSummarizeProcessor {
   private readonly logger = new Logger(LeadSummarizeProcessor.name);
 
   constructor(
-    @InjectModel(Lead)
-    private readonly leadModel: typeof Lead,
+    private readonly leadRepository: LeadRepository,
     private readonly aiService: AiService,
     private readonly cacheService: CacheService,
   ) {}
@@ -31,16 +29,12 @@ export class LeadSummarizeProcessor {
 
     try {
       // Recupera el lead y solicita al servicio de IA el resumen
-      const lead = await this.leadModel.findByPk(leadId);
-
-      if (!lead) {
-        throw new Error(`Lead with id ${leadId} not found`);
-      }
+      const lead = await this.leadRepository.findOrFail(leadId);
 
       const result = await this.aiService.generateLeadSummary(lead);
 
-      // Actualiza el lead con el resumen y la próxima acción
-      await lead.update({
+      // Actualiza el lead con el resumen y la próxima acción a través del repositorio
+      await this.leadRepository.update(leadId, {
         summary: result.summary,
         next_action: result.next_action,
       });
