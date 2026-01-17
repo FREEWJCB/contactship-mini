@@ -15,6 +15,12 @@ export class LeadRepository {
     private readonly leadModel: typeof Lead,
   ) {}
 
+  public async findAll(options?: FindOptions<Lead>): Promise<Lead[]> {
+    // Devuelve todos los registros de la entidad `Lead`
+    // `options` permite filtros, paginación y relaciones cuando se necesite
+    return this.leadModel.findAll(options);
+  }
+
   public async findOne(
     where: FindKeyValue<Lead> | WhereOptions<Lead> | string,
     options?: Omit<FindOptions<Lead>, 'where'>,

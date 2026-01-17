@@ -3,7 +3,7 @@ import { Lead } from '@/modules/lead/schemas/lead.schema';
 import { LeadRepository } from '@/modules/lead/repositories/lead.repository';
 import { LeadCreateDto } from '@/modules/lead/dtos/lead.create.dto';
 import { CacheService } from '@/modules/cache/services/cache.service';
-import { WhereOptions } from 'sequelize';
+import { FindOptions, WhereOptions } from 'sequelize';
 
 @Injectable()
 export class LeadService {
@@ -15,6 +15,10 @@ export class LeadService {
     private readonly cacheService: CacheService,
   ) {}
 
+  public async findAll(options?: FindOptions<Lead>): Promise<Lead[]> {
+    // Devuelve todos los leads con opciones de consulta opcionales
+    return this.leadRepository.findAll(options);
+  }
   public async create(body: LeadCreateDto): Promise<Lead> {
     const whereOptions: WhereOptions<Lead> = {
       email: body.email,

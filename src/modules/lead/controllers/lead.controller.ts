@@ -33,6 +33,18 @@ import { ApiKeyGuard } from '@/modules/auth/guards/api-key.guard';
 export class LeadController {
   constructor(private readonly leadService: LeadService) {}
 
+  @Get()
+  @ApiOperation({ summary: 'Get all leads' })
+  @ApiOkResponse({
+    description: 'List of leads',
+    type: [Lead],
+  })
+  // Obtiene todos los leads (lista completa)
+  public async findAll(@Res() response: Response): Promise<Response> {
+    const leads = await this.leadService.findAll();
+    return response.status(HttpStatus.OK).json(leads);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get a lead by ID' })
   @ApiParam({
