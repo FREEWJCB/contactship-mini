@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { RandomUserService } from '@/modules/sync/services/random-user.service';
 import { LeadSource } from '@/modules/lead/enums/lead-source.enum';
 import { LeadRepository } from '@/modules/lead/repositories/lead.repository';
+import { AiService } from '@/modules/ai/services/ai.service';
 
 @Injectable()
 export class SyncService {
@@ -10,6 +11,7 @@ export class SyncService {
   constructor(
     private readonly leadRepository: LeadRepository,
     private readonly randomUserService: RandomUserService,
+    private readonly aiService: AiService,
   ) {}
 
   async syncLeads(
@@ -48,7 +50,21 @@ export class SyncService {
           external_id: user.id?.value,
         };
 
-        await this.leadRepository.create(creationAttributes);
+        const lead = await this.leadRepository.create(creationAttributes);
+
+        // Generate summary and next action via AI service and persist
+        try {
+          const result = await this.aiService.generateLeadSummary(lead);
+          await this.leadRepository.update(lead.id, {
+            summary: result.summary,
+            next_action: result.next_action,
+          });
+          console.log(`AI summary generated for lead ${user.email}`);
+        } catch (aiError) {
+          this.logger.warn(
+            `AI summary generation failed for ${user.email}: ${aiError}`,
+          );
+        }
 
         created++;
         this.logger.debug(`Created lead for ${user.email}`);
