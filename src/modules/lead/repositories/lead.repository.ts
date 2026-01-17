@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
 import { FindOptions, WhereOptions, CreationAttributes } from 'sequelize';
 import { Lead } from '@/modules/lead/schemas/lead.schema';
+import { ModelNotFoundException } from '@/modules/_global/exceptions/model.not.found.exception';
 import {
   isFindKeyValue,
   type FindKeyValue,
@@ -38,6 +39,24 @@ export class LeadRepository {
       where: whereClause,
       ...options,
     });
+  }
+
+  public async findOrFail(
+    where: FindKeyValue<Lead> | WhereOptions<Lead> | string,
+    options?: Omit<FindOptions<Lead>, 'where'>,
+  ): Promise<Lead> {
+    // Intenta obtener el modelo y lanza una excepción personalizada si no existe
+    const model = await this.findOne(where, options);
+    if (!model) {
+      const identifier =
+        typeof where === 'string'
+          ? where
+          : isFindKeyValue<Lead>(where)
+            ? String(where.value)
+            : JSON.stringify(where);
+      throw new ModelNotFoundException('Lead', identifier);
+    }
+    return model;
   }
 
   public async create(

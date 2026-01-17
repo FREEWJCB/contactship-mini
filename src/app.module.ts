@@ -7,6 +7,7 @@ import { APP_GUARD } from '@nestjs/core';
 import { LeadModule } from '@/modules/lead/lead.module';
 import { Lead } from '@/modules/lead/schemas/lead.schema';
 import { AuthModule } from '@/modules/auth/auth.module';
+import { CacheModule } from '@/modules/cache/cache.module';
 import { ApiKeyGuard } from '@/modules/auth/guards/api-key.guard';
 
 @Module({
@@ -27,6 +28,7 @@ import { ApiKeyGuard } from '@/modules/auth/guards/api-key.guard';
       autoLoadModels: true,
       synchronize: process.env['DB_SYNC'] === 'true',
     }),
+    CacheModule,
     AuthModule,
     LeadModule,
   ],
@@ -41,6 +43,7 @@ import { ApiKeyGuard } from '@/modules/auth/guards/api-key.guard';
  * Módulo raíz de la aplicación.
  * - Carga configuración global (`ConfigModule`).
  * - Inicializa Sequelize (PostgreSQL) usando variables de entorno.
- * - Registra módulos de lead.
+ * - Registra módulos de cache y lead.
+ * - Aplica un guard global para validar `API_KEY` en todas las rutas.
  */
 export class AppModule {}
