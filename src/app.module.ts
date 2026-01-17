@@ -9,6 +9,7 @@ import { Lead } from '@/modules/lead/schemas/lead.schema';
 import { AuthModule } from '@/modules/auth/auth.module';
 import { CacheModule } from '@/modules/cache/cache.module';
 import { QueueModule } from '@/modules/queue/queue.module';
+import { SyncModule } from '@/modules/sync/sync.module';
 import { ApiKeyGuard } from '@/modules/auth/guards/api-key.guard';
 
 @Module({
@@ -32,6 +33,7 @@ import { ApiKeyGuard } from '@/modules/auth/guards/api-key.guard';
     CacheModule,
     QueueModule,
     AuthModule,
+    SyncModule,
     LeadModule,
   ],
   providers: [
@@ -45,7 +47,7 @@ import { ApiKeyGuard } from '@/modules/auth/guards/api-key.guard';
  * Módulo raíz de la aplicación.
  * - Carga configuración global (`ConfigModule`).
  * - Inicializa Sequelize (PostgreSQL) usando variables de entorno.
- * - Registra módulos de cache, colas, autenticación y lead.
+ * - Registra módulos de cache, colas, autenticación, sincronización y lead.
  * - Aplica un guard global para validar `API_KEY` en todas las rutas.
  */
 export class AppModule {}
